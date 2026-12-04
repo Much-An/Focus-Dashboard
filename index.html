@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page">
+
+    <!-- Greeting -->
+    <header class="top">
+      <div class="greeting">
+        <p id="date" class="date"></p>
+        <h1 id="greeting"></h1>
+        <p id="clock" class="clock"></p>
+      </div>
+      <div class="toolbar">
+        <button id="change-name" class="btn small" type="button">Change name</button>
+        <button id="theme-toggle" class="btn small" type="button" aria-label="Switch color theme"></button>
+      </div>
+    </header>
+
+    <div class="grid">
+
+      <!-- Pomodoro / Focus Timer -->
+      <section id="timer-panel" class="panel timer" data-mode="focus" aria-labelledby="timer-title">
+        <h2 id="timer-title">Focus timer</h2>
+        <div class="modes" role="tablist" aria-label="Timer mode">
+          <button class="mode-btn active" role="tab" aria-selected="true" data-mode="focus">Focus</button>
+          <button class="mode-btn" role="tab" aria-selected="false" data-mode="short">Short break</button>
+          <button class="mode-btn" role="tab" aria-selected="false" data-mode="long">Long break</button>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="54"/>
+            <circle id="ring-bar" class="ring-bar" cx="60" cy="60" r="54"/>
+          </svg>
+          <div class="ring-text">
+            <span id="time-left" role="timer">25:00</span>
+            <span id="timer-status">Ready to focus</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button id="start" class="btn primary">Start</button>
+          <button id="stop" class="btn">Stop</button>
+          <button id="reset" class="btn">Reset</button>
+        </div>
+        <p id="session-count" class="session-count"></p>
+      </section>
+
+      <!-- To-Do List -->
+      <section class="panel todo" aria-labelledby="todo-title">
+        <h2 id="todo-title">Tasks <small id="task-count"></small></h2>
+        <form id="task-form" class="add-form">
+          <input id="task-input" type="text" placeholder="What needs doing?" aria-label="New task" maxlength="120" required>
+          <button class="btn primary" type="submit">Add task</button>
+        </form>
+        <p id="task-error" class="error" role="alert"></p>
+        <div class="list-tools">
+          <button id="sort-btn" class="btn small" type="button"></button>
+        </div>
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <!-- Quick Links -->
+      <section class="panel links" aria-labelledby="links-title">
+        <h2 id="links-title">Quick links</h2>
+        <div id="link-list" class="link-list"></div>
+        <form id="link-form" class="link-form">
+          <input id="link-name" type="text" placeholder="Name" aria-label="Link name" maxlength="24" required>
+          <input id="link-url" type="text" placeholder="example.com" aria-label="Link address" required>
+          <button class="btn primary" type="submit">Add link</button>
+        </form>
+        <p id="link-error" class="error" role="alert"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- First-visit name popup -->
+  <div id="name-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="name-title" hidden>
+    <form id="name-form" class="modal-box">
+      <h2 id="name-title">Welcome! What should we call you?</h2>
+      <p>Your name will appear in your daily greeting.</p>
+      <input id="name-input" type="text" placeholder="Your name" aria-label="Your name" maxlength="30" required>
+      <div class="btn-row">
+        <button id="name-cancel" class="btn" type="button" hidden>Cancel</button>
+        <button class="btn primary" type="submit">Save name</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
