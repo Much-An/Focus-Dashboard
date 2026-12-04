@@ -115,7 +115,9 @@ input[type="text"] {
 .task-list { list-style: none; margin: 16px 0 0; padding: 0; }
 .task { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .task input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; cursor: pointer; }
-.task-text { flex: 1; word-break: break-word; }
+.task-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.task-text { word-break: break-word; }
+.task-age { color: var(--muted); font-size: 0.8rem; }
 .task.done .task-text { text-decoration: line-through; color: var(--muted); }
 .task .edit-input { flex: 1; }
 .icon-btn {
@@ -142,7 +144,15 @@ input[type="text"] {
 .mode-btn { flex: 1; font: inherit; font-size: 0.85rem; font-weight: 600; padding: 6px 4px; border: none; border-radius: 7px; background: none; color: var(--muted); cursor: pointer; }
 .mode-btn.active { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .timer[data-mode="short"] .ring-bar, .timer[data-mode="long"] .ring-bar { stroke: var(--break); }
-.session-count { margin: 16px 0 0; color: var(--muted); font-size: 0.9rem; }
+.cycle { margin-top: 20px; }
+.pips { display: flex; gap: 8px; justify-content: center; }
+.pip {
+  --fill: 0%;
+  width: 44px; height: 8px; border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+}
+.pip.done { background: var(--accent); }
+.up-next { margin: 10px 0 0; color: var(--muted); font-size: 0.9rem; }
 
 /* Task tools */
 .list-tools { display: flex; justify-content: flex-end; margin-top: 12px; }

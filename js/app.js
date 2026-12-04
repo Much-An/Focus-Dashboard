@@ -117,12 +117,24 @@
     $("#time-left").textContent = text;
     $("#ring-bar").style.strokeDashoffset = RING_LENGTH * (1 - remaining / duration());
     document.title = tick ? `${text} · ${MODES[mode].label}` : "Focus Dashboard";
+    drawSessions(1 - remaining / duration());
   }
 
-  function drawSessions() {
-    const untilLong = SESSIONS_BEFORE_LONG_BREAK - (sessions % SESSIONS_BEFORE_LONG_BREAK);
-    $("#session-count").textContent =
-      `Sessions today: ${sessions}. Long break after ${untilLong} more focus ${untilLong === 1 ? "session" : "sessions"}.`;
+  // Cycle tracker: 4 bars = 4 focus sessions before a long break.
+  // The current bar fills live while a focus session runs.
+  function drawSessions(progress) {
+    const done = mode === "long" ? SESSIONS_BEFORE_LONG_BREAK : sessions % SESSIONS_BEFORE_LONG_BREAK;
+    document.querySelectorAll(".pip").forEach((pip, i) => {
+      pip.classList.toggle("done", i < done);
+      pip.style.setProperty("--fill", mode === "focus" && i === done ? `${Math.round(progress * 100)}%` : "0%");
+    });
+
+    let next;
+    if (mode === "focus") next = done === SESSIONS_BEFORE_LONG_BREAK - 1 ? "Long break" : "Short break";
+    else next = "Focus";
+    $("#pips").setAttribute("aria-label",
+      `${done} of ${SESSIONS_BEFORE_LONG_BREAK} focus sessions done in this cycle`);
+    $("#up-next").textContent = `Up next: ${next}`;
   }
 
   function setStatus(text) { $("#timer-status").textContent = text; }
@@ -161,7 +173,6 @@
     if (mode === "focus") {
       sessions += 1;
       write("pomodoro", { date: today, count: sessions });
-      drawSessions();
       const longBreak = sessions % SESSIONS_BEFORE_LONG_BREAK === 0;
       setMode(longBreak ? "long" : "short",
         longBreak ? "Great work! Take a long break." : "Focus done. Take a short break.");
@@ -218,6 +229,25 @@
   const normalize = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
   const isDuplicate = (text, ignoreId) =>
     tasks.some((t) => t.id !== ignoreId && normalize(t.text) === normalize(text));
+  // Task ids are creation timestamps, so they also tell us how old a task is
+  function timeAgo(created) {
+    const mins = Math.floor((Date.now() - created) / 60000);
+    if (mins < 1) return "Just now";
+    if (mins < 60) return `${mins} min ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 30) return `${days} ${days === 1 ? "day" : "days"} ago`;
+    const months = Math.floor(days / 30);
+    return `${months} ${months === 1 ? "month" : "months"} ago`;
+  }
+
+  function refreshTaskAges() {
+    document.querySelectorAll(".task-age").forEach((el) => {
+      el.textContent = `Added ${timeAgo(Number(el.dataset.created))}`;
+    });
+  }
+
   const showTaskError = (msg) => { $("#task-error").textContent = msg; };
 
   function renderTasks() {
@@ -288,10 +318,21 @@
         return;
       }
 
+      const body = document.createElement("div");
+      body.className = "task-body";
+
       const span = document.createElement("span");
       span.className = "task-text";
       span.textContent = task.text;
-      li.appendChild(span);
+
+      const age = document.createElement("small");
+      age.className = "task-age";
+      age.dataset.created = task.id;
+      age.title = `Created ${new Date(task.id).toLocaleString()}`;
+      age.textContent = `Added ${timeAgo(task.id)}`;
+
+      body.append(span, age);
+      li.appendChild(body);
       li.appendChild(makeButton("Edit", "icon-btn", () => {
         editingId = task.id;
         showTaskError("");
@@ -399,8 +440,8 @@
   /* ---------- Init ---------- */
   updateClock();
   setInterval(updateClock, 1000);
+  setInterval(refreshTaskAges, 30000);
   setMode("focus");
-  drawSessions();
   renderTasks();
   renderLinks();
   if (!userName) openNameModal();
