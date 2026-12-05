@@ -29,7 +29,7 @@
 
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
-    $("#theme-toggle").textContent = theme === "dark" ? "☀ Light mode" : "☾ Dark mode";
+    $("#theme-toggle").setAttribute("aria-checked", String(theme === "dark"));
   }
 
   const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -43,6 +43,7 @@
 
   /* ---------- User name (first-visit popup) ---------- */
   let userName = read("userName", "");
+  const drawName = () => { $("#name-label").textContent = userName || "Name"; };
   const modal = $("#name-modal");
   const nameInput = $("#name-input");
 
@@ -62,6 +63,7 @@
     userName = value;
     write("userName", userName);
     closeNameModal();
+    drawName();
     updateClock();
   });
   $("#name-cancel").addEventListener("click", closeNameModal);
@@ -408,7 +410,7 @@
       a.textContent = link.name;
       chip.appendChild(a);
 
-      const remove = makeButton("✕", "", () => {
+      const remove = makeButton("×", "", () => {
         links = links.filter((l) => l.id !== link.id);
         write("links", links);
         renderLinks();
@@ -438,6 +440,7 @@
   });
 
   /* ---------- Init ---------- */
+  drawName();
   updateClock();
   setInterval(updateClock, 1000);
   setInterval(refreshTaskAges, 30000);
